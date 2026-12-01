@@ -80,7 +80,7 @@ services:
       DOCUMENT_SERVICE_URL: http://document-service:8082
       PRICING_SERVICE_URL: http://pricing-service:8083
       DOCUMENT_SERVICE_KEY: ${DOCUMENT_SERVICE_KEY:-change-this-document-service-key}
-    depends_on: { mysql: { condition: service_healthy }, shop-service: { condition: service_healthy }, document-service: { condition: service_healthy }, pricing-service: { condition: service_healthy } }
+    depends_on: { mysql: { condition: service_healthy }, shop-service: { condition: service_started }, document-service: { condition: service_started }, pricing-service: { condition: service_started } }
     healthcheck: { test: ["CMD-SHELL", "curl -fsS http://localhost:8084/health || exit 1"], interval: 15s, timeout: 5s, retries: 10 }
     restart: unless-stopped
 
@@ -96,7 +96,7 @@ services:
       PAYMENT_GATEWAY: mock
       ORDER_SERVICE_URL: http://order-service:8084
       ORDER_ADMIN_KEY: ${ORDER_ADMIN_KEY:-change-this-order-admin-key}
-    depends_on: { mysql: { condition: service_healthy }, order-service: { condition: service_healthy } }
+    depends_on: { mysql: { condition: service_healthy }, order-service: { condition: service_started } }
     healthcheck: { test: ["CMD-SHELL", "curl -fsS http://localhost:8085/health || exit 1"], interval: 15s, timeout: 5s, retries: 10 }
     restart: unless-stopped
 
@@ -131,7 +131,7 @@ services:
       PRINTER_ADMIN_KEY: ${PRINTER_ADMIN_KEY:-change-this-printer-admin-key}
       PAYMENT_SERVICE_URL: http://payment-service:8085
       PAYMENT_ADMIN_KEY: ${PAYMENT_ADMIN_KEY:-change-this-payment-admin-key}
-    depends_on: { mysql: { condition: service_healthy }, order-service: { condition: service_healthy }, payment-service: { condition: service_healthy }, printer-service: { condition: service_healthy }, document-service: { condition: service_healthy } }
+    depends_on: { mysql: { condition: service_healthy }, order-service: { condition: service_started }, payment-service: { condition: service_started }, printer-service: { condition: service_started }, document-service: { condition: service_started } }
     healthcheck: { test: ["CMD-SHELL", "curl -fsS http://localhost:8087/health || exit 1"], interval: 15s, timeout: 5s, retries: 10 }
     restart: unless-stopped
 
