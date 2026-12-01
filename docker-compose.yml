@@ -139,7 +139,7 @@ services:
   gateway:
     image: nginx:1.27-alpine
     ports: ["8080:80"]
-    volumes: ["./nginx.conf:/etc/nginx/nginx.conf:ro"]
+    volumes: ["./nginx.conf:/etc/nginx/nginx.conf:ro", "./web:/usr/share/nginx/html:ro"]
     depends_on: [shop-service, document-service, pricing-service, order-service, payment-service, printer-service, print-queue-service]
     healthcheck: { test: ["CMD-SHELL", "wget -q -O - http://localhost/health >/dev/null || exit 1"], interval: 15s, timeout: 5s, retries: 10 }
     restart: unless-stopped
