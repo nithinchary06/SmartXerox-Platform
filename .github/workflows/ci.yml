@@ -1,4 +1,4 @@
-name: Compose Validation
+name: Platform Validation
 on:
   push:
     branches: [main]
@@ -11,3 +11,11 @@ jobs:
       - uses: actions/checkout@v5
       - name: Validate Compose syntax
         run: docker compose -f docker-compose.yml config --quiet
+  build-containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Clone service repositories
+        run: bash bootstrap.sh
+      - name: Build service containers
+        run: docker compose -f docker-compose.yml build --parallel 2
