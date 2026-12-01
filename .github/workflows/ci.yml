@@ -13,9 +13,32 @@ jobs:
         run: docker compose -f docker-compose.yml config --quiet
   build-containers:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MYSQL_ROOT_PASSWORD: e2e-mysql-root
+      SHOP_ADMIN_API_KEY: e2e-shop-admin
+      DOCUMENT_SERVICE_KEY: e2e-document-key
+      PRICING_ADMIN_KEY: e2e-pricing-admin
+      ORDER_ADMIN_KEY: e2e-order-admin
+      PAYMENT_ADMIN_KEY: e2e-payment-admin
+      PAYMENT_WEBHOOK_SECRET: e2e-payment-webhook
+      PRINTER_ADMIN_KEY: e2e-printer-admin
+      PRINT_QUEUE_ADMIN_KEY: e2e-queue-admin
+      PRINT_AGENT_KEY: e2e-print-agent
+      PUBLIC_SHOP_BASE_URL: http://localhost:8080/shop
     steps:
       - uses: actions/checkout@v5
       - name: Clone service repositories
         run: bash bootstrap.sh
       - name: Build service containers
         run: COMPOSE_PARALLEL_LIMIT=2 docker compose -f docker-compose.yml build
+      - name: Start platform
+        run: docker compose -f docker-compose.yml up -d
+      - name: Run end-to-end smoke test
+        run: bash scripts/smoke-test.sh
+      - name: Collect container logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.yml logs --no-color
+      - name: Stop platform
+        if: always()
+        run: docker compose -f docker-compose.yml down -v
