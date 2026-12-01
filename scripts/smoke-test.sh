@@ -20,11 +20,12 @@ curl -fsS "$BASE/health" >/dev/null || { echo "Gateway health failed"; exit 1; }
 # Generate a valid one-page PDF with a small text stream.
 python3 - <<'PY'
 from pathlib import Path
+stream = b"BT /F1 12 Tf 72 720 Td (SmartXerox E2E) Tj ET\n"
 objects = [
  b"<< /Type /Catalog /Pages 2 0 R >>",
  b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
  b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
- b"<< /Length 44 >>\nstream\nBT /F1 12 Tf 72 720 Td (SmartXerox E2E) Tj ET\nendstream",
+ b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"endstream",
  b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
 ]
 data=b"%PDF-1.4\n"
