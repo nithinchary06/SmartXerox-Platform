@@ -24,7 +24,7 @@ Deployment and integration configuration for the SmartXerox microservices.
 ## Start
 1. Clone this repository.
 2. Copy `.env.example` to `.env` and replace all secrets.
-3. Run `./bootstrap.sh` to clone the seven service repositories into `services/`.
+3. Run `bash bootstrap.sh` to clone the seven service repositories into `services/`.
 4. Run `docker compose up --build -d`.
 5. Check health: `http://localhost:8080/health`.
 
