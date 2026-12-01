@@ -18,4 +18,4 @@ jobs:
       - name: Clone service repositories
         run: bash bootstrap.sh
       - name: Build service containers
-        run: docker compose -f docker-compose.yml build --parallel 2
+        run: COMPOSE_PARALLEL_LIMIT=2 docker compose -f docker-compose.yml build
