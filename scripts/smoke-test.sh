@@ -17,6 +17,25 @@ for i in $(seq 1 180); do
 done
 curl -fsS "$BASE/health" >/dev/null || { echo "Gateway health failed"; exit 1; }
 
+# Wait for application health and scanner readiness before exercising APIs.
+services=("shop-service:8081" "document-service:8082" "pricing-service:8083" "order-service:8084" "payment-service:8085" "printer-service:8086" "print-queue-service:8087")
+for entry in "\${services[@]}"; do
+  svc="\${entry%%:*}"
+  port="\${entry##*:}"
+  healthy=false
+  for i in $(seq 1 120); do
+    if docker compose exec -T "$svc" curl -fsS "http://localhost:$port/health" >/dev/null; then healthy=true; break; fi
+    sleep 5
+  done
+  test "$healthy" = true || { echo "Health failed for $svc"; exit 1; }
+done
+scanner_ready=false
+for i in $(seq 1 120); do
+  if docker compose exec -T clamav clamdscan --ping=2 >/dev/null 2>&1; then scanner_ready=true; break; fi
+  sleep 5
+done
+test "$scanner_ready" = true || { echo "ClamAV scanner failed to become ready"; exit 1; }
+
 # Generate a valid one-page PDF with a small text stream.
 python3 - <<'PY'
 from pathlib import Path
