@@ -52,7 +52,7 @@ services:
       CLAMAV_PORT: 3310
       CLAMAV_TIMEOUT_MS: 15000
     volumes: ["document-data:/var/smartxerox/documents"]
-    depends_on: { mysql: { condition: service_healthy }, clamav: { condition: service_healthy } }
+    depends_on: { mysql: { condition: service_healthy }, clamav: { condition: service_started } }
     healthcheck: { test: ["CMD-SHELL", "curl -fsS http://localhost:8082/health || exit 1"], interval: 15s, timeout: 5s, retries: 10 }
     restart: unless-stopped
 
