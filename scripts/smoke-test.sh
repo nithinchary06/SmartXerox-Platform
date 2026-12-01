@@ -20,23 +20,24 @@ curl -fsS "$BASE/health" >/dev/null || { echo "Gateway health failed"; exit 1; }
 # Generate a valid one-page PDF with a small text stream.
 python3 - <<'PY'
 from pathlib import Path
-stream = b"BT /F1 12 Tf 72 720 Td (SmartXerox E2E) Tj ET\n"
+nl = bytes([10])
+stream = b"BT /F1 12 Tf 72 720 Td (SmartXerox E2E) Tj ET" + nl
 objects = [
  b"<< /Type /Catalog /Pages 2 0 R >>",
  b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
  b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
- b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"endstream",
+ b"<< /Length " + str(len(stream)).encode() + b" >>" + nl + b"stream" + nl + stream + b"endstream",
  b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
 ]
-data=b"%PDF-1.4\n"
+data=b"%PDF-1.4" + nl
 offsets=[0]
 for i,obj in enumerate(objects,1):
  offsets.append(len(data))
- data+=f"{i} 0 obj\n".encode()+obj+b"\nendobj\n"
+ data+=f"{i} 0 obj".encode()+nl+obj+nl+b"endobj"+nl
 xref=len(data)
-data+=f"xref\n0 {len(objects)+1}\n".encode()+b"0000000000 65535 f \n"
-for off in offsets[1:]: data+=f"{off:010d} 00000 n \n".encode()
-data+=f"trailer\n<< /Size {len(objects)+1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+data+=f"xref".encode()+nl+f"0 {len(objects)+1}".encode()+nl+b"0000000000 65535 f "+nl
+for off in offsets[1:]: data+=f"{off:010d} 00000 n ".encode()+nl
+data+=b"trailer"+nl+f"<< /Size {len(objects)+1} /Root 1 0 R >>".encode()+nl+b"startxref"+nl+str(xref).encode()+nl+b"%%EOF"+nl
 Path("/tmp/smartxerox-e2e.pdf").write_bytes(data)
 PY
 
